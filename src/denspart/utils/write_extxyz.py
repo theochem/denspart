@@ -60,7 +60,7 @@ ATOM_COLUMNS = [
         "valence_widths",
         (),
         float,
-        lambda word: float(word * angstrom),
+        lambda word: float(word) * angstrom,
         lambda value: f"{value / angstrom:15.10f}",
     ),
 ]
