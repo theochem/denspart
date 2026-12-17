@@ -23,9 +23,12 @@ from importlib.resources import as_file, files
 
 import numpy as np
 import pytest
+from gbasis.evals.density import evaluate_density
+from gbasis.wrappers import from_iodata
+from iodata import load_one
 from numpy.testing import assert_allclose
 
-from ..horton3 import main
+from ..horton3 import _compute_stuff, main
 
 FILENAMES = [
     "2h-azirine-cc.fchk",
@@ -141,3 +144,13 @@ def test_from_horton3_all(fn_wfn, tmpdir):
     assert "density_gradient" in data
     assert "orbitals" in data
     assert "orbitals_gradient" in data
+
+
+@pytest.mark.parametrize("lot", ["cc", "ci", "mp2", "mp3"])
+def test_post_scf_density(lot):
+    with as_file(files("iodata.test.data").joinpath(f"nitrogen-{lot}.fchk")) as fn_full:
+        iodata = load_one(str(fn_full))
+    points = np.array([[0.0, 0.0, 0.5], [0.0, 0.0, 1.0], [0.5, 0.0, 1.5]])
+    density = _compute_stuff(iodata, points, False, False, 100)["density"]
+    expected = evaluate_density(iodata.one_rdms["post_scf_ao"], from_iodata(iodata), points)
+    assert_allclose(density, expected)
