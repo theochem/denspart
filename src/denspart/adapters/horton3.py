@@ -145,7 +145,7 @@ def _compute_stuff(iodata, points, gradient, orbitals, chunk_size):
         Dictionary with density and optionally other quantities.
 
     """
-    one_rdm = iodata.one_rdms.get("post_scf", iodata.one_rdms.get("scf"))
+    one_rdm = iodata.one_rdms.get("post_scf_ao", iodata.one_rdms.get("scf"))
     if one_rdm is None:
         if iodata.mo is None:
             raise ValueError(
